@@ -4,6 +4,10 @@
 
 ## 0.2.0
 
+- Support FreshRSS 1.27.1 and later, including the older configuration API in 1.27 and 1.28.
+- Use separate parameters for each part of the title lookup so it works with native MySQL prepared statements.
+- Clear cached feed lists and names when initializing the extension for each user.
+- Apply the lookback window to newly fetched entries as well as stored entries.
 - Duplicates fetched in the same refresh are now detected: lookups also cover `_entrytmp`, where FreshRSS keeps new entries until the end of the refresh.
 - A source entry that arrives after its target copy marks that copy as read immediately, instead of waiting for maintenance.
 - Titles are loaded once per rule and per request instead of once per entry; the maintenance backfill is linear instead of quadratic.

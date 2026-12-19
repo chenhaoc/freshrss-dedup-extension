@@ -33,6 +33,8 @@ When a new entry arrives in target feed B, the extension marks it as read if the
 
 ## Installation
 
+Requires **FreshRSS 1.27.1 or later**. FreshRSS 1.27.0 does not call `entry_before_add` when refreshing feeds.
+
 The repository root is the extension itself. Clone it into your FreshRSS `extensions/` directory, then enable `Title Dedup` in the user's extension settings:
 
 ```sh
@@ -42,7 +44,7 @@ git clone https://github.com/chenhaoc/freshrss-dedup-extension.git xExtension-Ti
 
 Update with `git pull` in `extensions/xExtension-TitleDedup`.
 
-Tested with FreshRSS 1.30.4 (PHP 8.3, PostgreSQL).
+Tested with FreshRSS 1.27.1, 1.28.1, 1.29.0 and 1.31.0 on SQLite, and 1.30.4 on PostgreSQL and MySQL 8.4.
 
 ### Upgrading from 0.1
 

@@ -33,6 +33,8 @@
 
 ## 安装
 
+需要 **FreshRSS 1.27.1 或更高版本**。FreshRSS 1.27.0 在刷新订阅源时不会调用 `entry_before_add`。
+
 仓库根目录即扩展本身。将仓库克隆到 FreshRSS 的 `extensions/` 目录下，然后在用户的扩展设置中启用 `Title Dedup`：
 
 ```sh
@@ -42,7 +44,7 @@ git clone https://github.com/chenhaoc/freshrss-dedup-extension.git xExtension-Ti
 
 更新：在 `extensions/xExtension-TitleDedup` 中执行 `git pull`。
 
-已在 FreshRSS 1.30.4（PHP 8.3、PostgreSQL）上测试。
+已在 FreshRSS 1.27.1、1.28.1、1.29.0 和 1.31.0（SQLite）以及 1.30.4（PostgreSQL 和 MySQL 8.4）上测试。
 
 ### 从 0.1 升级
 

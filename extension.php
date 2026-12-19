@@ -25,6 +25,8 @@ final class TitleDedupExtension extends Minz_Extension
         $this->registerTranslates();
         // FreshRSS re-initialises extensions for each user during a cron run.
         $this->service = null;
+        $this->feedOptionsCache = null;
+        $this->feedNameMapCache = null;
 
         // The settings can open in the sidebar of the extensions page, which is loaded
         // without its <head>: the script must already be on that page.
@@ -66,14 +68,14 @@ final class TitleDedupExtension extends Minz_Extension
 
         $json = (string)json_encode($parsed, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $previous = RuleRepository::parseConfig($this->rulesJson()) ?? ['rules' => []];
-        if ($json !== $this->getUserConfigurationString(self::CONFIG_KEY)) {
-            $this->setUserConfigurationValue(self::CONFIG_KEY, $json);
+        if ($json !== $this->userConfigString(self::CONFIG_KEY)) {
+            $this->setUserConfig(self::CONFIG_KEY, $json);
             $this->service = null;
         }
         if (RuleRepository::fingerprint($parsed) !== RuleRepository::fingerprint($previous)) {
             // The rules that actually run changed: check the whole lookback window once.
             // Renaming a rule or adding an empty one does not count.
-            $this->setUserConfigurationValue(self::BACKFILL_KEY, false);
+            $this->setUserConfig(self::BACKFILL_KEY, false);
         }
         Minz_Request::setGoodNotification(_t('ext.title_dedup.notify.saved'));
     }
@@ -123,14 +125,14 @@ final class TitleDedupExtension extends Minz_Extension
     public function onUserMaintenance(): void
     {
         try {
-            if ($this->getUserConfigurationBool(self::BACKFILL_KEY) === true) {
+            if ($this->userConfigBool(self::BACKFILL_KEY) === true) {
                 return;
             }
             $service = $this->service();
             if ($service->hasRules()) {
                 $service->backfill();
             }
-            $this->setUserConfigurationValue(self::BACKFILL_KEY, true);
+            $this->setUserConfig(self::BACKFILL_KEY, true);
         } catch (\Throwable $e) {
             Minz_Log::error('Title Dedup: ' . $e->getMessage());
         }
@@ -145,17 +147,56 @@ final class TitleDedupExtension extends Minz_Extension
         return $this->service;
     }
 
+    // FreshRSS before 1.29 lacks the typed getters and single-key setter.
+    private function userConfigString(string $key): ?string
+    {
+        if (method_exists($this, 'getUserConfigurationString')) {
+            return $this->getUserConfigurationString($key);
+        }
+        $value = $this->getUserConfigurationValue($key);
+        return is_string($value) ? $value : null;
+    }
+
+    private function systemConfigString(string $key): ?string
+    {
+        if (method_exists($this, 'getSystemConfigurationString')) {
+            return $this->getSystemConfigurationString($key);
+        }
+        $value = $this->getSystemConfigurationValue($key);
+        return is_string($value) ? $value : null;
+    }
+
+    private function userConfigBool(string $key): ?bool
+    {
+        if (method_exists($this, 'getUserConfigurationBool')) {
+            return $this->getUserConfigurationBool($key);
+        }
+        $value = $this->getUserConfigurationValue($key);
+        return is_bool($value) ? $value : null;
+    }
+
+    private function setUserConfig(string $key, string|bool $value): void
+    {
+        if (method_exists($this, 'setUserConfigurationValue')) {
+            $this->setUserConfigurationValue($key, $value);
+            return;
+        }
+        $config = $this->getUserConfiguration();
+        $config[$key] = $value;
+        $this->setUserConfiguration($config);
+    }
+
     /**
      * Rules are per user. Version 0.1 was a system extension and kept them in the
      * system configuration: use those until the user saves the settings once.
      */
     private function rulesJson(): string
     {
-        $json = $this->getUserConfigurationString(self::CONFIG_KEY);
+        $json = $this->userConfigString(self::CONFIG_KEY);
         if ($json !== null && $json !== '') {
             return $json;
         }
-        return $this->getSystemConfigurationString(self::CONFIG_KEY) ?? '';
+        return $this->systemConfigString(self::CONFIG_KEY) ?? '';
     }
 
     /** @return list<array<string,mixed>> */

@@ -19,14 +19,19 @@ final class TitleDedupDAO extends Minz_ModelPdo
      */
     public function fetchTitles(array $sourceFeedIds, array $targetFeedIds, int $since, bool $withTmp = true): array
     {
-        $values = [':since' => $since];
-        $src = $this->placeholders('s', $sourceFeedIds, $values);
-        $tgt = $this->placeholders('t', $targetFeedIds, $values);
+        // MySQL native prepares require a distinct parameter for every occurrence.
+        $values = [];
+        $where = function (string $prefix) use ($sourceFeedIds, $targetFeedIds, $since, &$values): string {
+            $date = ':' . $prefix . 'since';
+            $values[$date] = $since;
+            $src = $this->placeholders($prefix . 's', $sourceFeedIds, $values);
+            $tgt = $this->placeholders($prefix . 't', $targetFeedIds, $values);
+            return "date >= {$date} AND (id_feed IN ({$src}) OR (id_feed IN ({$tgt}) AND is_read = 0))";
+        };
 
-        $where = "date >= :since AND (id_feed IN ({$src}) OR (id_feed IN ({$tgt}) AND is_read = 0))";
-        $sql = "SELECT id, title, id_feed, is_read, 0 AS tmp FROM `_entry` WHERE {$where}";
+        $sql = 'SELECT id, title, id_feed, is_read, 0 AS tmp FROM `_entry` WHERE ' . $where('');
         if ($withTmp) {
-            $sql .= " UNION ALL SELECT id, title, id_feed, is_read, 1 AS tmp FROM `_entrytmp` WHERE {$where}";
+            $sql .= ' UNION ALL SELECT id, title, id_feed, is_read, 1 AS tmp FROM `_entrytmp` WHERE ' . $where('tmp_');
         }
         // Arrival order: the backfill replays entries in this order.
         $sql .= ' ORDER BY id';

@@ -60,6 +60,7 @@ final class DedupService
             return;
         }
         $feedId = $entry->feedId();
+        $date = $entry->date(true);
         $title = $entry->title();
         if ($title === '') {
             return;
@@ -68,7 +69,7 @@ final class DedupService
         foreach ($this->rules as $index => $rule) {
             $isSource = isset($rule['source_set'][$feedId]);
             $isTarget = isset($rule['target_set'][$feedId]);
-            if (!$isSource && !$isTarget) {
+            if ((!$isSource && !$isTarget) || $date < $this->since($rule)) {
                 continue;
             }
             $norm = $this->normalize($title, $rule);

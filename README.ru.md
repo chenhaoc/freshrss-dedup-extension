@@ -33,6 +33,8 @@
 
 ## Установка
 
+Требуется **FreshRSS 1.27.1 или новее**. В FreshRSS 1.27.0 при обновлении лент не вызывается `entry_before_add`.
+
 Корень репозитория — это и есть расширение. Склонируйте его в каталог `extensions/` FreshRSS и включите `Title Dedup` в настройках расширений пользователя:
 
 ```sh
@@ -42,7 +44,7 @@ git clone https://github.com/chenhaoc/freshrss-dedup-extension.git xExtension-Ti
 
 Обновление — `git pull` в `extensions/xExtension-TitleDedup`.
 
-Проверено на FreshRSS 1.30.4 (PHP 8.3, PostgreSQL).
+Проверено на FreshRSS 1.27.1, 1.28.1, 1.29.0 и 1.31.0 с SQLite, а также на 1.30.4 с PostgreSQL и MySQL 8.4.
 
 ### Обновление с 0.1
 
